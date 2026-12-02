@@ -10,10 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Pronóstico de demanda por producto (analítica ML) para encargados de almacén y administradores.
- * <p><strong>CU:</strong> Pronóstico de demanda · <strong>RF/RNF:</strong> analítica de demanda (ML regresión lineal).</p>
- */
 @RestController
 @RequestMapping("/api/reportes")
 @RequiredArgsConstructor
@@ -25,7 +21,8 @@ public class PronosticoDemandaController {
     @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'ENCARGADO_DE_ALMACEN')")
     public ResponseEntity<PronosticoDemandaResponseDTO> obtenerPronostico(
             @RequestParam(required = false) Integer idProducto,
-            @RequestParam(required = false) Integer horizonte) {
-        return ResponseEntity.ok(pronosticoDemandaService.generarPronostico(idProducto, horizonte));
+            @RequestParam(required = false) Integer horizonte,
+            @RequestParam(required = false) String modelo) {
+        return ResponseEntity.ok(pronosticoDemandaService.generarPronostico(idProducto, horizonte, modelo));
     }
 }
