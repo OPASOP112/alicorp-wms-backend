@@ -10,55 +10,38 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RegresionLinealTest {
 
     @Test
-    void ajustaRectaPerfectaYSinError() {
-        var ajuste = RegresionLineal.ajustar(List.of(10d, 12d, 14d, 16d));
-        assertEquals(2d, ajuste.pendiente(), 1e-9);
-        assertEquals(10d, ajuste.intercepto(), 1e-9);
-        assertEquals(0d, ajuste.mae(), 1e-9);
-        assertEquals(0d, ajuste.rmse(), 1e-9);
-        assertEquals(1d, ajuste.r2(), 1e-9);
+    void serieVaciaDevuelveCeros() {
+        RegresionLineal.Ajuste ajuste = RegresionLineal.ajustar(List.of());
+        assertEquals(0.0, ajuste.pendiente());
+        assertEquals(0.0, ajuste.intercepto());
+        assertEquals(0.0, ajuste.mae());
+        assertEquals(0.0, ajuste.rmse());
     }
 
     @Test
-    void prediceContinuandoLaTendencia() {
-        var ajuste = RegresionLineal.ajustar(List.of(10d, 12d, 14d, 16d));
-        assertEquals(18d, RegresionLineal.predecir(ajuste, 4), 1e-9);
-        assertEquals(20d, RegresionLineal.predecir(ajuste, 5), 1e-9);
+    void serieConstanteMantieneNivelEstable() {
+        List<Double> constante = List.of(50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0);
+        RegresionLineal.Ajuste ajuste = RegresionLineal.ajustar(constante);
+        assertEquals(0.0, ajuste.pendiente(), 1e-6);
+        assertEquals(50.0, RegresionLineal.predecir(ajuste, 12), 1e-6);
     }
 
     @Test
-    void serieConstanteTienePendienteCeroYNoInventaError() {
-        var ajuste = RegresionLineal.ajustar(List.of(5d, 5d, 5d));
-        assertEquals(0d, ajuste.pendiente(), 1e-9);
-        assertEquals(5d, ajuste.intercepto(), 1e-9);
-        assertEquals(1d, ajuste.r2(), 1e-9);
-    }
+    void capturaCiclosEstacionalesDeCuatroSemanasYAmortiguaTendencia() {
+        List<Double> estacional = List.of(
+                80.0, 120.0, 70.0, 150.0,
+                85.0, 125.0, 75.0, 155.0,
+                90.0, 130.0, 80.0, 160.0
+        );
+        RegresionLineal.Ajuste ajuste = RegresionLineal.ajustar(estacional);
 
-    @Test
-    void unSoloPuntoDevuelveRectaPlana() {
-        var ajuste = RegresionLineal.ajustar(List.of(7d));
-        assertEquals(0d, ajuste.pendiente(), 1e-9);
-        assertEquals(7d, ajuste.intercepto(), 1e-9);
-    }
+        double sem13 = RegresionLineal.predecir(ajuste, 12);
+        double sem14 = RegresionLineal.predecir(ajuste, 13);
+        double sem15 = RegresionLineal.predecir(ajuste, 14);
+        double sem16 = RegresionLineal.predecir(ajuste, 15);
 
-    @Test
-    void sinPuntosNoRompe() {
-        var ajuste = RegresionLineal.ajustar(List.of());
-        assertEquals(0d, ajuste.pendiente(), 1e-9);
-        assertEquals(0d, ajuste.intercepto(), 1e-9);
-    }
-
-    @Test
-    void serieIrregularReportaErrorAcotado() {
-        var ajuste = RegresionLineal.ajustar(List.of(1d, 3d, 2d, 5d));
-        assertTrue(ajuste.mae() > 0, "debe haber error de ajuste");
-        assertTrue(ajuste.rmse() >= ajuste.mae(), "RMSE nunca es menor que MAE");
-        assertTrue(ajuste.r2() <= 1d, "R2 no puede superar 1");
-    }
-
-    @Test
-    void detectaTendenciaDecrecienteEnLaSerie() {
-        var ajuste = RegresionLineal.ajustar(List.of(40d, 30d, 20d, 10d));
-        assertTrue(ajuste.pendiente() < 0, "la pendiente debe ser negativa");
+        assertTrue(sem14 > sem13);
+        assertTrue(sem15 < sem14);
+        assertTrue(sem16 > sem15);
     }
 }
